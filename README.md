@@ -1,4 +1,4 @@
-# QR Cranker
+# Quadra
 
 Easy, private, reliable QR codes — a static front-end app deployed on GitHub Pages.
 
@@ -30,4 +30,4 @@ npm test         # run all tests
 
 The app deploys automatically to GitHub Pages on push to `main` via `.github/workflows/deploy.yml`.
 
-The built app is served from `/qr-cranker/` (configured in `vite.config.js`).
+The built app is served from `/quadra/` (configured in `vite.config.js`).

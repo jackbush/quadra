@@ -11,12 +11,12 @@ const root = resolve(__dirname, '../..')
 describe('Project scaffolding', () => {
   const html = readFileSync(resolve(root, 'index.html'), 'utf-8')
 
-  it('index.html has title "QR Cranker"', () => {
-    expect(html).toContain('<title>QR Cranker</title>')
+  it('index.html has title "Quadra"', () => {
+    expect(html).toContain('<title>Quadra</title>')
   })
 
-  it('index.html has h1 "QR Cranker"', () => {
-    expect(html).toContain('<h1>QR Cranker</h1>')
+  it('index.html has h1 "Quadra"', () => {
+    expect(html).toContain('<h1>Quadra</h1>')
   })
 
   it('index.html references main.js entry point', () => {
