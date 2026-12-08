@@ -6,10 +6,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "images": "node scripts/capture-images.mjs"
   },
   "dependencies": {
-    "@melloware/coloris": "^0.25.0",
     "qrcode-generator": "^1.4.4"
   },
   "devDependencies": {

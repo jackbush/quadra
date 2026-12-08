@@ -1,0 +1,143 @@
+/* The colour picker (colour-picker.js), as it is on jackbush.github.io: a black window by the
+   swatch that opened it; on phones a sheet along the bottom. */
+.picker {
+    --ink: #f4f4f4;
+    --ink-dim: rgba(255, 255, 255, 0.5);
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #fff;
+    --panel: #000;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* The page's button fades and focus ring don't belong in here. */
+.picker * {
+    transition: none;
+}
+.picker :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.picker {
+    position: fixed;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--ink);
+    font: 11px/1.4 var(--mono);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.picker[hidden] {
+    display: none;
+}
+.picker-bar {
+    cursor: move;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 6px 6px 10px;
+    border-bottom: 1px solid var(--line);
+}
+.picker-title {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 10px;
+    user-select: none;
+}
+.picker-close {
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: var(--ink-dim);
+    cursor: pointer;
+}
+.picker-close:hover:not(:disabled),
+.picker-close:focus-visible {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+}
+.picker-close svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+/* A black hairline: the square's top row is white at every hue, so this always
+   separates the two. */
+.picker-swatch {
+    height: 48px;
+    flex: none;
+    border-bottom: 1px solid #000;
+}
+.picker-square {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    touch-action: none;
+    cursor: crosshair;
+    outline: none;
+}
+.picker-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.picker-hue {
+    position: relative;
+    height: 24px;
+    flex: none;
+    border-top: 1px solid var(--line);
+    touch-action: none;
+    cursor: ew-resize;
+    outline: none;
+}
+.picker-dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+.picker-hue .picker-dot {
+    top: 50%;
+}
+.picker[data-keys] .picker-square:focus .picker-dot,
+.picker[data-keys] .picker-hue:focus .picker-dot {
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.5),
+        0 0 0 3px var(--accent);
+}
+@media (max-width: 699px) {
+    .picker {
+        inset: auto 0 0 0;
+        width: auto;
+        height: 50dvh;
+        border: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+        box-shadow: none;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .picker-square {
+        flex: 1;
+        aspect-ratio: auto;
+    }
+    .picker-bar {
+        cursor: default;
+    }
+}

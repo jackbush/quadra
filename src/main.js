@@ -1,38 +1,79 @@
 import './style.css'
-import '@melloware/coloris/dist/coloris.css'
-import Coloris from '@melloware/coloris'
+import { createColourPicker } from './lib/colour-picker.js'
+import { parseHex } from './lib/hex.js'
 import { encode } from './lib/qr.js'
 import { render } from './lib/renderer.js'
 import { checkContrast } from './lib/contrast.js'
-import { copySvg, downloadPng } from './lib/export.js'
+import { downloadSvg, downloadPng } from './lib/export.js'
 
 const textInput = document.getElementById('text-input')
 const qrPreview = document.getElementById('qr-preview')
-const fgColour = document.getElementById('fg-colour')
-const bgColour = document.getElementById('bg-colour')
 const transparentBg = document.getElementById('transparent-bg')
 const ecLevel = document.getElementById('ec-level')
 const contrastWarning = document.getElementById('contrast-warning')
-const copySvgBtn = document.getElementById('copy-svg-btn')
-const copySvgFeedback = document.getElementById('copy-svg-feedback')
+const exportPanel = document.getElementById('export-panel')
+const downloadSvgBtn = document.getElementById('download-svg-btn')
 const downloadPngBtn = document.getElementById('download-png-btn')
 const resolutionSelect = document.getElementById('resolution-select')
 const quietZone = document.getElementById('quiet-zone')
 const resetBtn = document.getElementById('reset-btn')
 
-Coloris.init()
-Coloris({ el: '[data-coloris]', format: 'hex', alpha: false })
+const picker = createColourPicker()
 
 let currentSvg = ''
 
-// Update colour input value AND sync the Coloris swatch
-function setColourValue(input, hex) {
-  input.value = hex
-  const field = input.closest('.clr-field')
-  if (field) field.style.color = hex
+// A hex field and the swatch beside it, which opens the picker. The code is drawn in the last
+// valid colour, so a half-typed hex leaves it alone; leaving the field puts that colour back.
+function colourField(input) {
+  const swatch = input.nextElementSibling
+  let hex = input.value
+  const show = () => {
+    swatch.style.background = hex
+  }
+  const use = (next) => {
+    hex = next
+    show()
+    update()
+  }
+  show()
+
+  input.addEventListener('input', () => {
+    const next = parseHex(input.value)
+    if (!next || next === hex) return
+    if (picker.anchor === swatch) picker.follow(next)
+    use(next)
+  })
+  input.addEventListener('blur', () => {
+    input.value = hex
+  })
+  swatch.addEventListener('click', () => {
+    if (picker.anchor === swatch) return picker.close()
+    picker.open(swatch, hex, (next) => {
+      input.value = next
+      use(next)
+    })
+  })
+
+  return {
+    get value() {
+      return hex
+    },
+    set value(next) {
+      hex = input.value = next
+      show()
+      if (picker.anchor === swatch) picker.follow(next)
+    },
+    set disabled(off) {
+      input.disabled = swatch.disabled = off
+      if (off && picker.anchor === swatch) picker.close()
+    },
+  }
 }
 
-const DEFAULTS = { fg: '#000000', bg: '#ffffff', transparent: false, ecLevel: 'M', quietZone: '4', resolution: '1024' }
+const fgColour = colourField(document.getElementById('fg-colour'))
+const bgColour = colourField(document.getElementById('bg-colour'))
+
+const DEFAULTS = { fg: '#000000', bg: '#ffffff', transparent: false, ecLevel: 'M', quietZone: '4' }
 
 function syncResetVisibility() {
   resetBtn.hidden = (
@@ -40,8 +81,7 @@ function syncResetVisibility() {
     bgColour.value === DEFAULTS.bg &&
     transparentBg.checked === DEFAULTS.transparent &&
     ecLevel.value === DEFAULTS.ecLevel &&
-    quietZone.value === DEFAULTS.quietZone &&
-    resolutionSelect.value === DEFAULTS.resolution
+    quietZone.value === DEFAULTS.quietZone
   )
 }
 
@@ -54,18 +94,12 @@ function getOptions() {
   }
 }
 
-function setExportEnabled(enabled) {
-  const v = enabled ? 'false' : 'true'
-  copySvgBtn.setAttribute('aria-disabled', v)
-  downloadPngBtn.setAttribute('aria-disabled', v)
-}
-
 function update() {
   const text = textInput.value.trim()
   if (!text) {
     qrPreview.innerHTML = ''
     currentSvg = ''
-    setExportEnabled(false)
+    exportPanel.hidden = true
     syncResetVisibility()
     return
   }
@@ -73,7 +107,7 @@ function update() {
   const matrix = encode(text, ecLevel.value)
   currentSvg = render(matrix, options)
   qrPreview.innerHTML = currentSvg
-  setExportEnabled(true)
+  exportPanel.hidden = false
 
   const { pass } = checkContrast(options.fg, options.bg, options.transparent)
   contrastWarning.hidden = pass
@@ -86,42 +120,28 @@ transparentBg.addEventListener('change', () => {
 })
 
 textInput.addEventListener('input', update)
-fgColour.addEventListener('input', update)
-bgColour.addEventListener('input', update)
 ecLevel.addEventListener('change', update)
 quietZone.addEventListener('change', update)
-resolutionSelect.addEventListener('change', syncResetVisibility)
 
 resetBtn.addEventListener('click', () => {
-  setColourValue(fgColour, DEFAULTS.fg)
-  setColourValue(bgColour, DEFAULTS.bg)
+  fgColour.value = DEFAULTS.fg
+  bgColour.value = DEFAULTS.bg
   transparentBg.checked = DEFAULTS.transparent
   bgColour.disabled = false
   ecLevel.value = DEFAULTS.ecLevel
   quietZone.value = DEFAULTS.quietZone
-  resolutionSelect.value = DEFAULTS.resolution
   update()
 })
 
-copySvgBtn.addEventListener('click', async () => {
-  if (copySvgBtn.getAttribute('aria-disabled') === 'true') return
-  try {
-    await copySvg(currentSvg)
-    copySvgFeedback.hidden = true
-    copySvgBtn.textContent = 'Copied!'
-    setTimeout(() => { copySvgBtn.textContent = 'Copy SVG to clipboard' }, 1000)
-  } catch {
-    copySvgFeedback.textContent = 'Copy failed — clipboard unavailable'
-    copySvgFeedback.hidden = false
-  }
+downloadSvgBtn.addEventListener('click', () => {
+  downloadSvg(currentSvg)
 })
 
 downloadPngBtn.addEventListener('click', async () => {
-  if (downloadPngBtn.getAttribute('aria-disabled') === 'true') return
   try {
     await downloadPng(currentSvg, Number(resolutionSelect.value))
   } catch {
-    alert('PNG export failed — try a different browser.')
+    alert("Couldn't make the PNG. Try another browser, or export the SVG.")
   }
 })
 

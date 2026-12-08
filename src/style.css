@@ -8,7 +8,7 @@
 
 :root {
     --ink: #1a1a1a;
-    --focus: #ffb3c6;
+    --focus: #f6d98a;
 }
 
 /* ---- Focus ---- */
@@ -189,14 +189,38 @@ textarea {
     cursor: pointer;
 }
 
+/* The browser's own chevron can't be spaced, so selects draw their own, as far
+   from the right edge as the text is from the left. */
+.select {
+    --chevron: 0.625rem;
+    position: relative;
+    display: flex;
+    color: var(--ink);
+}
+
+.select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(0.5rem + 2px);
+    width: var(--chevron);
+    height: calc(var(--chevron) * 0.6);
+    transform: translateY(-50%);
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    pointer-events: none;
+}
+
 select {
-    padding: 0.4rem 0.5rem;
+    appearance: none;
+    padding: 0.4rem calc(1rem + var(--chevron)) 0.4rem 0.5rem;
     font: inherit;
     font-size: 1rem;
     border: 2px solid var(--ink);
     border-radius: 0;
     background: #fff;
-    color: var(--ink);
+    color: inherit;
     cursor: pointer;
     height: 40px;
 }
@@ -230,54 +254,17 @@ input[type="checkbox"]:checked::after {
     transform: rotate(45deg) translateY(-3px);
 }
 
-/* ---- Colour picker (Coloris) ---- */
+/* ---- Colour fields ---- */
 
-/* Popup container */
-.clr-picker {
-    border-radius: 0 !important;
-    border: 2px solid var(--ink) !important;
-    /*box-shadow: none !important;*/
-    padding-bottom: 16px;
-}
-
-.clr-gradient {
-    border-radius: 0 !important;
-}
-
-/* Hide hex input, preview swatches, and Done button */
-.clr-picker input.clr-color,
-.clr-picker .clr-preview,
-.clr-picker .clr-close {
-    display: none !important;
-}
-
-/* Reset our base button styles for Coloris popup internals */
-.clr-picker button {
-    padding: 0;
-    font-size: 0.875rem;
-    font-weight: normal;
-    border: none;
-    background: none;
-    color: inherit;
-    white-space: normal;
-    transition: none;
-}
-
-.clr-picker button:hover {
-    background: none;
-    color: inherit;
-}
-
-/* Field wrapper — styled like a select */
-.clr-field {
+/* A hex field and a swatch that opens the picker, boxed like a select. */
+.colour-field {
     display: flex;
     border: 2px solid var(--ink);
 }
 
-.clr-field input {
-    flex: 1;
-    min-width: 125px;
+.colour-field input {
     width: 7rem;
+    height: 36px;
     padding: 0.4rem 0.5rem;
     font: inherit;
     font-size: 1rem;
@@ -285,41 +272,30 @@ input[type="checkbox"]:checked::after {
     background: #fff;
     color: var(--ink);
     outline: none;
-    height: 40px;
 }
 
-/* Swatch button */
-.clr-field > button {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
+/* As wide as the checkbox, counting the field's border. Its colour is set inline, which
+   also beats the buttons' hover fill, and changes at once, keeping up with the picker. */
+.colour-field .swatch {
+    width: 38px;
+    transition: none;
     padding: 0;
     border: none;
-    border-left: 2px solid var(--ink) !important;
-    border-radius: 0;
-    background: currentColor;
-    cursor: pointer;
-    transition: none;
+    border-left: 2px solid var(--ink);
 }
 
-.clr-field > button:hover {
-    background: currentColor;
-    color: inherit;
-}
-
-/* Focus ring on the whole widget */
-.clr-field:focus-within {
+.colour-field:focus-within {
     outline: 4px solid var(--focus);
     outline-offset: 4px;
 }
 
-.clr-field input:focus-visible,
-.clr-field > button:focus-visible {
+.colour-field input:focus-visible,
+.colour-field .swatch:focus-visible {
     outline: none;
 }
 
-/* Disabled state (transparent bg toggle) */
-.clr-field:has(input:disabled) {
+/* Disabled while the background is transparent */
+.colour-field:has(input:disabled) {
     opacity: 0.35;
     pointer-events: none;
 }
@@ -349,45 +325,51 @@ button:hover:not(:disabled) {
 
 /* ---- Export ---- */
 
+#export-panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
 .export-row {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 0 0 0;
+    gap: 0.75rem;
+}
+
+.export-row .select {
+    color: #fff;
+}
+
+.export-row select {
+    height: auto;
+    background: var(--ink);
 }
 
 .export-row button {
-    width: 100%;
+    flex: 1;
     background: var(--ink);
     color: #fff;
 }
 
-.export-row button[aria-disabled="true"] {
-    background: #595959;
-    border-color: #595959;
-    cursor: not-allowed;
-}
-
-.export-row button:hover:not([aria-disabled="true"]) {
+.export-row button:hover {
     background: #000;
     border-color: #000;
 }
 
-.export-row label {
-    flex-shrink: 0;
-}
-
-#copy-svg-feedback {
-    font-size: 0.8rem;
-    color: #595959; /* 7:1 on white — WCAG AAA */
-}
-
 /* ---- QR Preview ---- */
+
+/* The QR code and its export buttons share one width, short enough that the stack
+   clears the contrast warning along the bottom. */
+#preview-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: min(100%, 480px, 100dvh - 18rem);
+}
 
 #qr-preview svg {
     display: block;
-    width: min(44vw, 56vh);
-    max-width: 480px;
+    width: 100%;
     height: auto;
 }
 
@@ -438,7 +420,7 @@ button:hover:not(:disabled) {
         display: contents;
     }
 
-    /* Reorder: title → input → preview → controls → export */
+    /* Reorder: title → input → preview and export → controls */
     #title-panel {
         order: 0;
         border-bottom: 2px solid var(--ink);
@@ -453,10 +435,6 @@ button:hover:not(:disabled) {
     }
     #controls-panel {
         order: 3;
-        border-bottom: 2px solid var(--ink);
-    }
-    #export-panel {
-        order: 4;
     }
 
     #left-column > hr {
@@ -472,17 +450,15 @@ button:hover:not(:disabled) {
         justify-content: flex-start;
     }
 
-    #qr-preview svg {
-        width: 100%;
-        max-width: 280px;
+    #preview-stack {
+        width: min(100%, 320px);
     }
 
     #contrast-warning {
         position: static;
         transform: none;
         white-space: normal;
-        width: 100%;
-        max-width: 280px;
+        width: min(100%, 320px);
     }
 
     h1 {

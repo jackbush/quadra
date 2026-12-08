@@ -4,6 +4,28 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Quadra</title>
+        <meta
+            name="description"
+            content="QR codes that respect your privacy. Make QR codes without having your data scraped. Highly customisable, ISO-compliant and ad-free."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Quadra" />
+        <meta
+            property="og:description"
+            content="QR codes that respect your privacy. Make QR codes without having your data scraped. Highly customisable, ISO-compliant and ad-free."
+        />
+        <meta property="og:url" content="https://jackbush.github.io/quadra/" />
+        <meta
+            property="og:image"
+            content="https://jackbush.github.io/quadra/og-image.jpg"
+        />
+        <meta property="og:image:width" content="2400" />
+        <meta property="og:image:height" content="1260" />
+        <meta
+            property="og:image:alt"
+            content="Quadra showing a QR code for its own address, next to its colour, error correction and quiet zone settings."
+        />
+        <meta name="twitter:card" content="summary_large_image" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
@@ -16,9 +38,7 @@
             <div id="left-column">
                 <div class="panel" id="title-panel">
                     <h1>Quadra</h1>
-                    <p class="tagline">
-                        Privacy-first: nothing leaves your browser
-                    </p>
+                    <p class="tagline">QR codes that respect your privacy</p>
                 </div>
 
                 <hr />
@@ -30,7 +50,7 @@
                     >
                     <textarea
                         id="text-input"
-                        placeholder="Paste a URL, type text…"
+                        placeholder="Paste a URL or type anything"
                         rows="5"
                         autocomplete="off"
                         spellcheck="false"
@@ -48,21 +68,41 @@
                     </div>
                     <div class="control-row">
                         <label for="fg-colour">Foreground colour</label>
-                        <input
-                            type="text"
-                            id="fg-colour"
-                            value="#000000"
-                            data-coloris
-                        />
+                        <div class="colour-field">
+                            <input
+                                type="text"
+                                id="fg-colour"
+                                value="#000000"
+                                autocomplete="off"
+                                spellcheck="false"
+                            />
+                            <button
+                                type="button"
+                                class="swatch"
+                                aria-label="Pick foreground colour"
+                                aria-haspopup="dialog"
+                                aria-expanded="false"
+                            ></button>
+                        </div>
                     </div>
                     <div class="control-row">
                         <label for="bg-colour">Background colour</label>
-                        <input
-                            type="text"
-                            id="bg-colour"
-                            value="#ffffff"
-                            data-coloris
-                        />
+                        <div class="colour-field">
+                            <input
+                                type="text"
+                                id="bg-colour"
+                                value="#ffffff"
+                                autocomplete="off"
+                                spellcheck="false"
+                            />
+                            <button
+                                type="button"
+                                class="swatch"
+                                aria-label="Pick background colour"
+                                aria-haspopup="dialog"
+                                aria-expanded="false"
+                            ></button>
+                        </div>
                     </div>
                     <div class="control-row">
                         <label class="checkbox-label" for="transparent-bg"
@@ -71,67 +111,63 @@
                         <input type="checkbox" id="transparent-bg" />
                     </div>
                     <div class="control-row">
-                        <label for="ec-level">Error correction level</label>
-                        <select id="ec-level">
-                            <option value="L">Low (7%)</option>
-                            <option value="M" selected>Medium (15%)</option>
-                            <option value="Q">Quartile (25%)</option>
-                            <option value="H">High (30%)</option>
-                        </select>
+                        <label for="ec-level">Error correction</label>
+                        <span class="select">
+                            <select id="ec-level">
+                                <option value="L">Low (7%)</option>
+                                <option value="M" selected>Medium (15%)</option>
+                                <option value="Q">Quartile (25%)</option>
+                                <option value="H">High (30%)</option>
+                            </select>
+                        </span>
                     </div>
                     <div class="control-row">
                         <label for="quiet-zone">Quiet zone</label>
-                        <select id="quiet-zone">
-                            <option value="0">None</option>
-                            <option value="2">Minimal (2)</option>
-                            <option value="4" selected>
-                                Standard (4) — ISO 18004
-                            </option>
-                            <option value="8">Wide (8)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="resolution-select">PNG size</label>
-                        <select id="resolution-select">
-                            <option value="512">512px</option>
-                            <option value="1024" selected>1024px</option>
-                            <option value="2048">2048px</option>
-                        </select>
-                    </div>
-                </section>
-
-                <hr />
-
-                <section class="panel" id="export-panel">
-                    <div class="step-heading"><h2>Export</h2></div>
-                    <div class="export-row">
-                        <button id="download-png-btn" aria-disabled="true">
-                            Download PNG
-                        </button>
-                    </div>
-                    <div class="export-row">
-                        <button id="copy-svg-btn" aria-disabled="true">
-                            Copy SVG to clipboard
-                        </button>
-                        <span
-                            id="copy-svg-feedback"
-                            hidden
-                            aria-live="polite"
-                            aria-atomic="true"
-                        ></span>
+                        <span class="select">
+                            <select id="quiet-zone">
+                                <option value="0">None</option>
+                                <option value="2">Minimal (2)</option>
+                                <option value="4" selected>ISO standard (4)</option>
+                                <option value="8">Wide (8)</option>
+                            </select>
+                        </span>
                     </div>
                 </section>
             </div>
 
             <div id="preview-panel">
-                <div id="qr-preview" aria-label="QR code preview"></div>
+                <div id="preview-stack">
+                    <div id="qr-preview" aria-label="QR code preview"></div>
+                    <section id="export-panel" aria-label="Export" hidden>
+                        <div class="export-row">
+                            <button id="download-svg-btn">
+                                Export SVG
+                            </button>
+                        </div>
+                        <div class="export-row">
+                            <label for="resolution-select" class="visually-hidden"
+                                >PNG size</label
+                            >
+                            <span class="select">
+                                <select id="resolution-select">
+                                    <option value="512">512px</option>
+                                    <option value="1024" selected>1024px</option>
+                                    <option value="2048">2048px</option>
+                                </select>
+                            </span>
+                            <button id="download-png-btn">
+                                Export PNG
+                            </button>
+                        </div>
+                    </section>
+                </div>
                 <div
                     id="contrast-warning"
                     hidden
                     aria-live="polite"
                     aria-atomic="true"
                 >
-                    Low contrast warning: QR code may not scan reliably.
+                    Not enough contrast to scan reliably.
                 </div>
             </div>
         </main>

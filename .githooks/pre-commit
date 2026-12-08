@@ -1,0 +1,19 @@
+#!/bin/sh
+# When a commit changes the page (index.html, src/ bar the tests) or the
+# script that draws it, re-render the images (scripts/capture-images.mjs) and
+# add the link-preview image to the commit. The portfolio cover is saved in
+# jackbush.github.io, to commit there. The images are drawn from the working
+# tree, so stage everything you want them to show. Skip with
+# `git commit --no-verify`.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+if git diff --cached --quiet -- index.html src ':!src/tests' scripts/capture-images.mjs; then
+  exit 0
+fi
+
+echo "Re-rendering images (scripts/capture-images.mjs)..."
+node scripts/capture-images.mjs
+git add public/og-image.jpg

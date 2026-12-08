@@ -10,7 +10,7 @@ Easy, private, reliable QR codes — a static front-end app deployed on GitHub P
 - Error correction level (low, medium, quartile, high)
 - Quiet zone preference (none, minimal, standard, wide)
 - Contrast warning when colours may affect scannability
-- Export as SVG (copy to clipboard) or PNG (512p×, 1024p×, 2048p×)
+- Export as SVG or PNG (512px, 1024px, 2048px)
 
 ## Privacy
 

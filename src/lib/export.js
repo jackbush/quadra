@@ -1,13 +1,20 @@
+function saveFile(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
+
 /**
- * Copy an SVG string to the clipboard.
+ * Download the QR code as an SVG file.
  * @param {string} svgString
- * @returns {Promise<void>}
  */
-export async function copySvg(svgString) {
-  if (!navigator.clipboard) {
-    throw new Error('Clipboard API not available')
-  }
-  await navigator.clipboard.writeText(svgString)
+export function downloadSvg(svgString) {
+  saveFile(new Blob([svgString], { type: 'image/svg+xml' }), 'qr-code.svg')
 }
 
 /**
@@ -33,14 +40,7 @@ export function downloadPng(svgString, size = 1024) {
 
       canvas.toBlob((pngBlob) => {
         if (!pngBlob) { reject(new Error('Canvas toBlob failed')); return }
-        const pngUrl = URL.createObjectURL(pngBlob)
-        const a = document.createElement('a')
-        a.href = pngUrl
-        a.download = 'qr-code.png'
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        URL.revokeObjectURL(pngUrl)
+        saveFile(pngBlob, 'qr-code.png')
         resolve()
       }, 'image/png')
     }
